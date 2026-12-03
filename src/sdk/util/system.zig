@@ -299,13 +299,11 @@ pub fn getLoadAvailableMemBytes() u64 {
 /// RAM a new wiring or allocation can take beside everything resident: `getLoadAvailableMemBytes` less the
 /// OS reserve, which macOS's figure already leaves out.
 pub fn getLoadRoomBytes() u64 {
-    const avail = getLoadAvailableMemBytes();
-    if (comptime builtin.os.tag == .macos) return avail;
-    return avail -| osReserveBytes(getTotalMemBytes(), mlx.weightsInDeviceMemory());
+    return tryGetLoadRoomBytes() orelse 0;
 }
 
-/// Same as `getLoadRoomBytes`, returning `null` only when the OS memory query fails (distinct from 0 bytes
-/// of remaining headroom on a tight box).
+/// `getLoadRoomBytes`, with `null` only when the OS memory query fails (distinct from 0 bytes of remaining
+/// headroom on a tight box).
 pub fn tryGetLoadRoomBytes() ?u64 {
     if (mlx.weightsInDeviceMemory()) {
         const free = mlx.freeDeviceMemory();
